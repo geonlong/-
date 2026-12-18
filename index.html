@@ -1,519 +1,1248 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="paper">
 <head>
-  <!-- 문서 기본 설정: 한글 깨짐 방지 및 스마트폰 화면 크기 자동 맞춤 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
-  <!-- 아이폰/안드로이드 홈 화면에 추가했을 때 일반 앱처럼 보이게 하는 설정 -->
+  <!-- 아이폰·안드로이드 홈 화면에 추가했을 때 주소창 없이 앱처럼 열리게 하는 설정 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="내 애창곡" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta id="meta-status-bar" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="노래 수첩" />
+  <meta id="meta-theme-color" name="theme-color" content="#f5f5f2" />
+  <title>노래 수첩</title>
+  <link rel="manifest" href='data:application/manifest+json,{"name":"노래 수첩","short_name":"노래 수첩","start_url":".","display":"standalone","background_color":"#f5f5f2","theme_color":"#18181b"}' />
 
-  <title>내 노래방 애창곡 수첩</title>
-
-  <!-- 모바일 앱 설치용 매니페스트(앱 이름, 배경색 지정) -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"내 노래방 애창곡 수첩","short_name":"내 애창곡","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#6366f1"}' />
+  <!-- 화면이 그려지기 전에 저장해 둔 모드를 먼저 적용해서 깜빡임을 막아 줌 -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem("karaoke_app_theme_v1") || "paper";
+      var allowed = { paper: "#f5f5f2", clean: "#f2f4f6", book: "#efe5cf", dark: "#0c0c0e" };
+      if (!allowed[saved]) saved = "paper";
+      document.documentElement.setAttribute("data-theme", saved);
+      var meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", allowed[saved]);
+      var sb = document.getElementById("meta-status-bar");
+      if (sb) sb.setAttribute("content", saved === "dark" ? "black-translucent" : "default");
+    })();
+  </script>
 
   <style>
-    /* =====================================================================
-       [디자인 설정 영역 (CSS)]
-       색상이나 글자 크기를 바꾸고 싶을 때 이 부분을 수정합니다.
-       ===================================================================== */
-    :root {
-      --bg: #0f172a;          /* 전체 배경색 (어두운 남색) */
-      --card: #1e293b;        /* 카드 박스 배경색 */
-      --input: #334155;       /* 입력창 배경색 */
-      --primary: #6366f1;     /* 메인 버튼 색상 (보라빛 파랑) */
-      --primary-hover: #4f46e5;
-      --text: #f8fafc;        /* 기본 글자색 (흰색 계열) */
-      --muted: #94a3b8;       /* 보조 설명 글자색 (회색 계열) */
-      --danger: #ef4444;      /* 삭제/경고 색상 (빨강) */
-      --gold: #f59e0b;        /* 마스터 뱃지 색상 (금색) */
+    /* =======================================================
+       4가지 화면 모드 색상·모양 설정
+       색만 살짝 바꾸고 싶으면 해당 모드 안의 값만 고치면 됩니다.
+       ======================================================= */
+
+    /* 1. 기본 수첩 (따뜻한 미색 + 검정) */
+    :root,
+    [data-theme="paper"] {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --input-bg: #ffffff;
+      --line: #e4e4df;
+      --line-soft: #efefef;
+      --ink: #18181b;
+      --ink-sub: #6b6b66;
+      --ink-faint: #9a9a93;
+      --fill: #f4f4f0;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --red: #c62828;
+      --tj: #1d4ed8;
+      --ky: #9a6700;
+      --toast-bg: #18181b;
+      --toast-ink: #ffffff;
+      --radius: 12px;
+      --radius-btn: 8px;
+      --shadow: none;
+      --font: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --num-font: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6b66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    /* 2. 화이트·블루 (토스·무신사 느낌) */
+    [data-theme="clean"] {
+      --bg: #f2f4f6;
+      --surface: #ffffff;
+      --input-bg: #f9fafb;
+      --line: #e5e8eb;
+      --line-soft: #f2f4f6;
+      --ink: #191f28;
+      --ink-sub: #6b7684;
+      --ink-faint: #8b95a1;
+      --fill: #f2f4f6;
+      --accent: #3182f6;
+      --accent-ink: #ffffff;
+      --red: #e03131;
+      --tj: #3182f6;
+      --ky: #d97706;
+      --toast-bg: #191f28;
+      --toast-ink: #ffffff;
+      --radius: 16px;
+      --radius-btn: 11px;
+      --shadow: 0 2px 10px rgba(25, 31, 40, 0.045);
+      --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --num-font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    /* 3. 노래방 책 (오래된 인쇄 책 느낌) */
+    [data-theme="book"] {
+      --bg: #efe5cf;
+      --surface: #fbf6e9;
+      --input-bg: #fdfaf2;
+      --line: #cbbba0;
+      --line-soft: #e0d3ba;
+      --ink: #221c16;
+      --ink-sub: #615342;
+      --ink-faint: #8b7b65;
+      --fill: #f0e6d0;
+      --accent: #7f1d1d;
+      --accent-ink: #fbf6e9;
+      --red: #991b1b;
+      --tj: #1e3a8a;
+      --ky: #854d0e;
+      --toast-bg: #221c16;
+      --toast-ink: #fbf6e9;
+      --radius: 4px;
+      --radius-btn: 3px;
+      --shadow: 0 1px 0 rgba(34, 28, 22, 0.06);
+      --font: "AppleMyungjo", "Nanum Myeongjo", "Noto Serif KR", "Batang", serif;
+      --num-font: "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23615342' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    /* 4. 흑백 다크 (미니멀 다크모드) */
+    [data-theme="dark"] {
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --input-bg: #101013;
+      --line: #27272a;
+      --line-soft: #1f1f23;
+      --ink: #f4f4f5;
+      --ink-sub: #a1a1aa;
+      --ink-faint: #6b6b76;
+      --fill: #1c1c20;
+      --accent: #f4f4f5;
+      --accent-ink: #0c0c0e;
+      --red: #f87171;
+      --tj: #93c5fd;
+      --ky: #fcd34d;
+      --toast-bg: #f4f4f5;
+      --toast-ink: #0c0c0e;
+      --radius: 10px;
+      --radius-btn: 8px;
+      --shadow: none;
+      --font: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --num-font: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
+      font-family: var(--font);
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.45;
       min-height: 100vh;
-      /* 아이폰 상단 노치 및 하단 홈 바 여백 자동 보호 */
-      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 24px);
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 28px);
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 12px auto 0;
+    }
+
+    /* 기본 박스 */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* 화이트·블루 모드에서는 테두리를 빼고 옅은 그림자만 남김 */
+    [data-theme="clean"] .panel,
+    [data-theme="clean"] .song-sheet,
+    [data-theme="clean"] .set-group,
+    [data-theme="clean"] .add-drawer {
+      border-color: transparent;
+    }
+
+    /* 노래방 책 모드 전용 디테일: 위쪽 이중선과 점선 목록 */
+    [data-theme="book"] .panel,
+    [data-theme="book"] .song-sheet {
+      border-top: 3px double var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    [data-theme="book"] .song-row {
+      border-bottom: 1px dashed var(--line);
+    }
+    [data-theme="book"] .brand-label {
+      border: 1px solid currentColor;
+      padding: 0 4px;
+      border-radius: 2px;
+      line-height: 1.35;
+    }
+    [data-theme="book"] .song-num {
+      font-family: var(--num-font);
+    }
+
+    /* 로그인 전 첫 화면 */
+    .auth-head {
+      margin-bottom: 22px;
+    }
+    .auth-head h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .auth-head p {
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+    }
+
+    /* 밑줄형 탭 */
+    .tabs {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 0;
+      margin-bottom: -1px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-faint);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
+    }
+
+    /* 입력 칸 */
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      margin-bottom: 5px;
+    }
+    /* 아이폰 사파리에서 입력창 누를 때 자동 확대되는 걸 막으려고 16px 고정 */
+    input, select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input::placeholder {
+      color: var(--ink-faint);
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    input[readonly] {
+      background: var(--fill);
+      color: var(--ink-sub);
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 32px;
+      background-image: var(--chevron);
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    /* 버튼 */
+    .btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-btn);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn:active {
+      opacity: 0.85;
+    }
+    .btn-ghost {
+      width: 100%;
+      height: 42px;
+      margin-top: 6px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-ghost:active {
+      background: var(--fill);
+    }
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--ink-sub);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-danger-text {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .form-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--tj);
+      min-height: 18px;
+      line-height: 1.45;
+    }
+    .form-msg.err {
+      color: var(--red);
+    }
+
+    /* 로그인 화면 하단 백업 + 4가지 모드 빠른 전환 */
+    .auth-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-soft);
       display: flex;
       justify-content: center;
     }
-
-    .container { width: 100%; max-width: 540px; margin-top: 10px; }
-
-    /* 둥근 모서리 카드 박스 스타일 */
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    .auth-themes {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-
-    h1 { font-size: 1.38rem; text-align: center; margin-bottom: 6px; }
-    h2 { font-size: 1.1rem; margin-bottom: 12px; }
-    h3 { font-size: 0.95rem; margin: 16px 0 8px; color: #cbd5e1; }
-    .subtitle { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
-
-    /* 로그인/회원가입/아이디찾기/비번찾기 상단 탭 */
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-    .tab-btn {
-      background: var(--input);
-      color: var(--muted);
-      border: none;
-      padding: 10px 4px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
-
-    /* [중요] 아이폰 Safari에서 입력창 클릭 시 화면이 자동 확대되는 것을 막기 위해 16px 고정 */
-    input, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: var(--input);
-      color: var(--text);
-      font-size: 16px;
-    }
-
-    /* 기본 버튼 스타일 */
-    button.btn {
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.btn:hover { background: var(--primary-hover); }
-    button.btn.sub { background: #334155; font-size: 0.9rem; padding: 11px; }
-    button.btn.danger { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-
-    /* 안내 및 오류 메시지 */
-    .msg { margin-top: 12px; font-size: 0.88rem; text-align: center; line-height: 1.45; color: #38bdf8; }
-    .msg.err { color: #f87171; }
-
-    /* 화면 숨김용 클래스 */
-    .hidden { display: none !important; }
-
-    /* 상단 헤더 및 작은 버튼 */
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .outline-btn {
+    .auth-theme-btn {
       background: transparent;
-      border: 1px solid #475569;
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--ink-sub);
       cursor: pointer;
     }
-
-    /* 마스터 뱃지 스타일 */
-    .master-badge {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      vertical-align: middle;
-      margin-left: 4px;
+    .auth-theme-btn.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 700;
     }
 
-    /* 입력창 가로 배치 비율 */
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 92px 1fr 92px; gap: 8px; }
-
-    /* 반주기 필터 칩 (전체 / TJ / 금영) */
-    .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .filter-chip {
-      background: var(--input);
-      color: var(--muted);
-      border: none;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .filter-chip.active { background: var(--primary); color: #fff; font-weight: 700; }
-
-    /* 노래 목록 아이템 카드 */
-    .song-item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
+    /* 메인 상단 */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      padding: 8px 2px 14px;
     }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      margin-right: 6px;
+    .topbar-left {
+      min-width: 0;
     }
-    .badge.TJ { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-    .badge.금영 { background: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .song-num { font-size: 1.15rem; font-weight: 800; color: #fff; }
-    .song-title { font-size: 1rem; font-weight: 700; margin-top: 4px; }
-    .song-artist { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-    .actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-    .mini-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.78rem;
+    .user-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-count {
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-top: 1px;
+    }
+    .admin-tag {
+      font-size: 11px;
       font-weight: 600;
-      cursor: pointer;
+      color: var(--ink-sub);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0;
+      flex-shrink: 0;
     }
-    .copy-btn { background: #334155; color: #fff; }
-    .del-btn { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .top-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chip-btn {
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn:active {
+      background: var(--fill);
+    }
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
 
-    /* 설정 화면 내부 구분선 및 박스 */
-    .divider { border: 0; border-top: 1px solid #334155; margin: 18px 0; }
-    .info-box {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.85rem;
-      line-height: 1.5;
+    /* 검색 & 추가 버튼 */
+    .toolbar {
+      display: flex;
+      gap: 8px;
       margin-bottom: 10px;
     }
-    .user-row {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+    .search-box input {
+      padding-left: 36px;
+      height: 42px;
+    }
+    .add-toggle {
+      height: 42px;
+      padding: 0 14px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* 반주기 필터 */
+    .filters {
+      display: flex;
+      gap: 14px;
+      padding: 0 2px 10px;
+    }
+    .filter-btn {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-faint);
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .filter-btn.active {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 곡 추가 입력 영역 */
+    .add-drawer {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 86px 1fr 80px;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .add-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .add-actions .btn,
+    .add-actions .btn-ghost {
+      height: 42px;
+      margin-top: 0;
+      font-size: 14px;
+    }
+    .add-actions .btn-ghost {
+      width: 78px;
+      flex-shrink: 0;
+    }
+
+    /* 곡 목록 */
+    .song-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .song-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .song-row:last-child {
+      border-bottom: none;
+    }
+    .song-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .song-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .brand-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-family: var(--num-font);
+    }
+    .brand-label.TJ { color: var(--tj); }
+    .brand-label.금영 { color: var(--ky); }
+    .song-num {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      cursor: pointer;
+    }
+    .song-num:active {
+      opacity: 0.5;
+    }
+    .song-key {
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+    .song-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-artist {
+      font-size: 13px;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-btn);
+      background: transparent;
+      color: var(--ink-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active {
+      background: var(--fill);
+      border-color: var(--line);
+    }
+    .icon-btn.del {
+      color: var(--ink-faint);
+    }
+    .icon-btn.del:active {
+      color: var(--red);
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-sub);
+      font-size: 14px;
+    }
+    .empty-state .btn-ghost {
+      width: auto;
+      padding: 0 18px;
+      margin-top: 12px;
+    }
+
+    /* 설정 화면 */
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 2px 14px;
+    }
+    .settings-head h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .set-group {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .set-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .set-desc {
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* 설정 화면 안 2x2 모드 선택 카드 */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .theme-card {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .theme-card.active {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .theme-swatches {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+    .theme-swatches span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+    .theme-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .theme-sub {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .kv-row:last-child {
+      border-bottom: none;
+    }
+    .kv-key {
+      color: var(--ink-sub);
+      flex-shrink: 0;
+    }
+    .kv-val {
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .inline-row .btn-ghost {
+      width: 72px;
+      height: 44px;
+      margin-top: 0;
+      flex-shrink: 0;
+    }
+
+    .member-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.84rem;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px;
     }
-    .security-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      color: #4ade80;
-      background: rgba(74, 222, 128, 0.12);
-      padding: 4px 8px;
+    .member-row:last-child {
+      border-bottom: none;
+    }
+    .member-sub {
+      font-size: 12px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+    .mini-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-text-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid var(--line);
       border-radius: 6px;
-      margin-bottom: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
     }
+    .mini-text-btn.del {
+      color: var(--red);
+    }
+
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 42px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-btn);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-sub);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .file-label:active {
+      background: var(--fill);
+    }
+    input[type="file"] {
+      display: none;
+    }
+
+    /* 하단 짧은 알림 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(14px);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      padding: 10px 16px;
+      border-radius: var(--radius-btn);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
 
-    <!-- ===================================================================
-         [화면 1] 로그인 / 회원가입 / 아이디 찾기 / 비밀번호 찾기 화면
-         =================================================================== -->
-    <div id="auth-section" class="card">
-      <h1>🎤 내 애창곡 수첩</h1>
-      <p class="subtitle">SHA-256 암호화 · 마스터 계정 및 설정 지원</p>
-
-      <!-- 상단 4개 메뉴 탭 -->
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('login')">로그인</button>
-        <button class="tab-btn" onclick="switchTab('signup')">회원가입</button>
-        <button class="tab-btn" onclick="switchTab('find-id')">아이디찾기</button>
-        <button class="tab-btn" onclick="switchTab('find-pw')">비번찾기</button>
-      </div>
-
-      <!-- 1-1. 로그인 폼 -->
-      <form id="form-login" onsubmit="handleLogin(event)">
-        <label>아이디</label>
-        <input type="text" id="login-id" required placeholder="아이디 입력 (기본 마스터: master)" autocomplete="username" />
-        <label>비밀번호</label>
-        <input type="password" id="login-pw" required placeholder="비밀번호 입력 (기본 마스터: master1234)" autocomplete="current-password" />
-        <button type="submit" class="btn">로그인</button>
-      </form>
-
-      <!-- 1-2. 회원가입 폼 -->
-      <form id="form-signup" class="hidden" onsubmit="handleSignup(event)">
-        <span class="security-badge">🔒 비밀번호 및 보안답변 SHA-256 + Salt 단방향 암호화</span>
-        <label>아이디</label>
-        <input type="text" id="signup-id" required minlength="3" placeholder="영문/숫자 3자 이상" />
-        <label>이메일 (아이디·비밀번호 찾기용)</label>
-        <input type="email" id="signup-email" required placeholder="example@email.com" />
-        <label>비밀번호</label>
-        <input type="password" id="signup-pw" required minlength="4" placeholder="비밀번호 4자 이상" />
-        <label>비밀번호 확인</label>
-        <input type="password" id="signup-pw2" required minlength="4" placeholder="비밀번호 한 번 더 입력" />
-        <label>본인 확인 질문</label>
-        <select id="signup-q">
-          <option value="가장 좋아하는 노래 제목은?">가장 좋아하는 노래 제목은?</option>
-          <option value="내가 졸업한 초등학교 이름은?">내가 졸업한 초등학교 이름은?</option>
-          <option value="가장 기억에 남는 여행지는?">가장 기억에 남는 여행지는?</option>
-          <option value="어릴 적 별명은?">어릴 적 별명은?</option>
-        </select>
-        <label>본인 확인 답변 (암호화 저장됨)</label>
-        <input type="text" id="signup-a" required placeholder="아이디·비번 찾을 때 쓸 답변 입력" />
-        <button type="submit" class="btn">회원가입 완료</button>
-      </form>
-
-      <!-- 1-3. 아이디 찾기 폼 (이메일로 바로 조회) -->
-      <form id="form-find-id" class="hidden" onsubmit="handleFindId(event)">
-        <label>가입 시 등록한 이메일</label>
-        <input type="email" id="findid-email" required placeholder="example@email.com" />
-        <button type="submit" class="btn">이메일로 아이디 찾기</button>
-      </form>
-
-      <!-- 1-4. 비밀번호 찾기(재설정) 폼 (아이디 + 이메일 + 보안질문 답변 확인) -->
-      <form id="form-find-pw" class="hidden" onsubmit="handleResetPw(event)">
-        <label>비밀번호를 찾을 아이디</label>
-        <input type="text" id="findpw-id" required oninput="previewSecurityQuestion()" placeholder="아이디 입력" />
-        <label>가입 시 등록한 이메일</label>
-        <input type="email" id="findpw-email" required placeholder="가입한 이메일 입력" />
-        <label>가입 시 등록한 본인 확인 질문</label>
-        <input type="text" id="findpw-q-display" readonly placeholder="아이디를 입력하면 질문이 자동 표시됩니다" style="color:#94a3b8;" />
-        <label>본인 확인 답변</label>
-        <input type="text" id="findpw-a" required placeholder="정답 입력" />
-        <label>새로 설정할 비밀번호</label>
-        <input type="password" id="findpw-new" required minlength="4" placeholder="새 비밀번호 4자 이상" />
-        <button type="submit" class="btn">비밀번호 재설정하기</button>
-      </form>
-
-      <!-- 로그인/가입 결과 메시지 표시 영역 -->
-      <div id="auth-msg" class="msg"></div>
-
-      <!-- 로그인 전에도 다른 기기 백업 파일을 불러올 수 있는 버튼 -->
-      <div style="margin-top:16px; border-top:1px solid #334155; padding-top:12px;">
-        <button type="button" class="btn sub" onclick="openBackupFromAuth()">📲 다른 기기 백업 파일 불러오기</button>
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         [화면 2] 로그인 후 메인 애창곡 관리 화면
-         =================================================================== -->
-    <div id="app-section" class="hidden">
-      <div class="card">
-        <div class="header-bar">
-          <div>
-            <strong id="user-greeting">🎤 내 애창곡</strong>
-            <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;" id="song-count">총 0곡</div>
-          </div>
-          <div class="top-actions">
-            <button class="outline-btn" onclick="openSettings()">⚙️ 설정</button>
-            <button class="outline-btn" onclick="handleLogout()">로그아웃</button>
-          </div>
+    <!-- 로그인 / 회원가입 / 찾기 화면 -->
+    <section id="auth-section">
+      <div class="panel">
+        <div class="auth-head">
+          <h1>노래 수첩</h1>
+          <p>자주 부르는 곡 번호를 적어두는 공간</p>
         </div>
 
-        <!-- 새 애창곡 등록 입력 폼 -->
+        <div class="tabs">
+          <button type="button" class="tab-btn active" onclick="switchTab('login')">로그인</button>
+          <button type="button" class="tab-btn" onclick="switchTab('signup')">회원가입</button>
+          <button type="button" class="tab-btn" onclick="switchTab('find-id')">아이디 찾기</button>
+          <button type="button" class="tab-btn" onclick="switchTab('find-pw')">비번 찾기</button>
+        </div>
+
+        <!-- 로그인 -->
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="login-id">아이디</label>
+            <input type="text" id="login-id" required autocomplete="username" placeholder="아이디" />
+          </div>
+          <div class="field">
+            <label for="login-pw">비밀번호</label>
+            <input type="password" id="login-pw" required autocomplete="current-password" placeholder="비밀번호" />
+          </div>
+          <button type="submit" class="btn">로그인</button>
+        </form>
+
+        <!-- 회원가입 -->
+        <form id="form-signup" class="hidden" onsubmit="handleSignup(event)">
+          <div class="field">
+            <label for="signup-id">아이디</label>
+            <input type="text" id="signup-id" required minlength="3" placeholder="영문·숫자 3자 이상" />
+          </div>
+          <div class="field">
+            <label for="signup-email">이메일</label>
+            <input type="email" id="signup-email" required placeholder="찾을 때 쓸 이메일" />
+          </div>
+          <div class="field">
+            <label for="signup-pw">비밀번호</label>
+            <input type="password" id="signup-pw" required minlength="4" placeholder="4자 이상" />
+          </div>
+          <div class="field">
+            <label for="signup-pw2">비밀번호 확인</label>
+            <input type="password" id="signup-pw2" required minlength="4" placeholder="한 번 더 입력" />
+          </div>
+          <div class="field">
+            <label for="signup-q">본인 확인 질문</label>
+            <select id="signup-q">
+              <option value="가장 좋아하는 노래 제목은?">가장 좋아하는 노래 제목은?</option>
+              <option value="졸업한 초등학교 이름은?">졸업한 초등학교 이름은?</option>
+              <option value="기억에 남는 여행지는?">기억에 남는 여행지는?</option>
+              <option value="어릴 적 별명은?">어릴 적 별명은?</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="signup-a">답변</label>
+            <input type="text" id="signup-a" required placeholder="비번 찾을 때 쓸 답변" />
+          </div>
+          <button type="submit" class="btn">가입하기</button>
+        </form>
+
+        <!-- 아이디 찾기 -->
+        <form id="form-find-id" class="hidden" onsubmit="handleFindId(event)">
+          <div class="field">
+            <label for="findid-email">가입한 이메일</label>
+            <input type="email" id="findid-email" required placeholder="example@email.com" />
+          </div>
+          <button type="submit" class="btn">아이디 확인</button>
+        </form>
+
+        <!-- 비밀번호 찾기 -->
+        <form id="form-find-pw" class="hidden" onsubmit="handleResetPw(event)">
+          <div class="field">
+            <label for="findpw-id">아이디</label>
+            <input type="text" id="findpw-id" required oninput="previewQuestion()" placeholder="가입한 아이디" />
+          </div>
+          <div class="field">
+            <label for="findpw-email">가입한 이메일</label>
+            <input type="email" id="findpw-email" required placeholder="example@email.com" />
+          </div>
+          <div class="field">
+            <label for="findpw-q-display">본인 확인 질문</label>
+            <input type="text" id="findpw-q-display" readonly placeholder="아이디를 입력하면 나옵니다" />
+          </div>
+          <div class="field">
+            <label for="findpw-a">답변</label>
+            <input type="text" id="findpw-a" required placeholder="가입할 때 적은 답변" />
+          </div>
+          <div class="field">
+            <label for="findpw-new">새 비밀번호</label>
+            <input type="password" id="findpw-new" required minlength="4" placeholder="4자 이상" />
+          </div>
+          <button type="submit" class="btn">비밀번호 바꾸기</button>
+        </form>
+
+        <div id="auth-msg" class="form-msg"></div>
+
+        <div class="auth-foot">
+          <label class="text-link" for="auth-import-file">백업 파일 불러오기</label>
+          <input type="file" id="auth-import-file" accept=".json" onchange="importData(event)" />
+        </div>
+      </div>
+
+      <!-- 로그인 전에도 바로 눌러볼 수 있는 4가지 모드 버튼 -->
+      <div class="auth-themes">
+        <button type="button" class="auth-theme-btn" data-theme-btn="paper" onclick="applyTheme('paper', true)">기본 수첩</button>
+        <button type="button" class="auth-theme-btn" data-theme-btn="clean" onclick="applyTheme('clean', true)">화이트·블루</button>
+        <button type="button" class="auth-theme-btn" data-theme-btn="book" onclick="applyTheme('book', true)">노래방 책</button>
+        <button type="button" class="auth-theme-btn" data-theme-btn="dark" onclick="applyTheme('dark', true)">흑백 다크</button>
+      </div>
+    </section>
+
+    <!-- 로그인 후 메인 화면 -->
+    <section id="app-section" class="hidden">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="user-title" id="user-greeting">내 수첩</div>
+          <div class="user-count" id="song-count">0곡</div>
+        </div>
+        <div class="top-btns">
+          <button type="button" class="chip-btn" title="화면 모드 바꾸기" onclick="cycleTheme()">
+            <span class="swatch-dot"></span>
+            <span>모드</span>
+          </button>
+          <button type="button" class="chip-btn" onclick="openSettings()">설정</button>
+          <button type="button" class="chip-btn" onclick="handleLogout()">로그아웃</button>
+        </div>
+      </div>
+
+      <!-- 검색 & 곡 추가 -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="text" id="search-input" oninput="renderSongs()" placeholder="제목, 가수, 번호 검색" />
+        </div>
+        <button type="button" class="add-toggle" onclick="toggleAddDrawer()">+ 곡 추가</button>
+      </div>
+
+      <!-- 곡 추가 입력창 -->
+      <div id="add-drawer" class="add-drawer hidden">
         <form onsubmit="addSong(event)">
-          <div class="row-3">
-            <div>
-              <label>반주기</label>
+          <div class="grid-3">
+            <div class="field">
+              <label for="song-brand">반주기</label>
               <select id="song-brand">
                 <option value="TJ">TJ</option>
                 <option value="금영">금영</option>
               </select>
             </div>
-            <div>
-              <label>노래 번호</label>
-              <input type="text" id="song-number" inputmode="numeric" required placeholder="예: 12345" />
+            <div class="field">
+              <label for="song-number">번호</label>
+              <input type="text" id="song-number" inputmode="numeric" required placeholder="48219" />
             </div>
-            <div>
-              <label>키 조절</label>
-              <input type="text" id="song-key" value="원키" placeholder="+2키" />
-            </div>
-          </div>
-          <div class="row-2">
-            <div>
-              <label>곡 제목</label>
-              <input type="text" id="song-title" required placeholder="노래 제목" />
-            </div>
-            <div>
-              <label>가수 이름</label>
-              <input type="text" id="song-artist" required placeholder="가수 이름" />
+            <div class="field">
+              <label for="song-key">키</label>
+              <input type="text" id="song-key" value="원키" placeholder="+2" />
             </div>
           </div>
-          <button type="submit" class="btn">+ 애창곡 등록</button>
+          <div class="grid-2">
+            <div class="field">
+              <label for="song-title">곡 제목</label>
+              <input type="text" id="song-title" required placeholder="제목" />
+            </div>
+            <div class="field">
+              <label for="song-artist">가수</label>
+              <input type="text" id="song-artist" required placeholder="가수" />
+            </div>
+          </div>
+          <div class="add-actions">
+            <button type="button" class="btn-ghost" onclick="toggleAddDrawer(false)">닫기</button>
+            <button type="submit" class="btn">저장</button>
+          </div>
         </form>
       </div>
 
-      <!-- 등록된 애창곡 검색 및 목록 영역 -->
-      <div class="card">
-        <div class="filter-bar">
-          <button class="filter-chip active" onclick="setBrandFilter('ALL', this)">전체</button>
-          <button class="filter-chip" onclick="setBrandFilter('TJ', this)">TJ만 보기</button>
-          <button class="filter-chip" onclick="setBrandFilter('금영', this)">금영만 보기</button>
+      <!-- 반주기 필터 -->
+      <div class="filters">
+        <button type="button" class="filter-btn active" onclick="setBrandFilter('ALL', this)">전체</button>
+        <button type="button" class="filter-btn" onclick="setBrandFilter('TJ', this)">TJ</button>
+        <button type="button" class="filter-btn" onclick="setBrandFilter('금영', this)">금영</button>
+      </div>
+
+      <!-- 등록된 곡 목록 -->
+      <div class="song-sheet" id="song-list"></div>
+    </section>
+
+    <!-- 설정 화면 -->
+    <section id="settings-section" class="hidden">
+      <div class="settings-head">
+        <h2>설정</h2>
+        <button type="button" class="chip-btn" onclick="closeSettings()">돌아가기</button>
+      </div>
+
+      <!-- 4가지 화면 모드 선택 카드 -->
+      <div class="set-group">
+        <div class="set-title">화면 모드</div>
+        <div class="theme-grid">
+          <button type="button" class="theme-card" data-theme-btn="paper" onclick="applyTheme('paper', true)">
+            <div class="theme-swatches">
+              <span style="background:#f5f5f2;"></span>
+              <span style="background:#ffffff;"></span>
+              <span style="background:#18181b;"></span>
+            </div>
+            <div class="theme-name">기본 수첩</div>
+            <div class="theme-sub">미색 · 검정</div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme-btn="clean" onclick="applyTheme('clean', true)">
+            <div class="theme-swatches">
+              <span style="background:#f2f4f6;"></span>
+              <span style="background:#ffffff;"></span>
+              <span style="background:#3182f6;"></span>
+            </div>
+            <div class="theme-name">화이트·블루</div>
+            <div class="theme-sub">토스·무신사 결</div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme-btn="book" onclick="applyTheme('book', true)">
+            <div class="theme-swatches">
+              <span style="background:#efe5cf;"></span>
+              <span style="background:#fbf6e9;"></span>
+              <span style="background:#7f1d1d;"></span>
+            </div>
+            <div class="theme-name">노래방 책</div>
+            <div class="theme-sub">아이보리 · 명조</div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme-btn="dark" onclick="applyTheme('dark', true)">
+            <div class="theme-swatches">
+              <span style="background:#0c0c0e;"></span>
+              <span style="background:#141417;"></span>
+              <span style="background:#f4f4f5;"></span>
+            </div>
+            <div class="theme-name">흑백 다크</div>
+            <div class="theme-sub">미니멀 다크</div>
+          </button>
         </div>
-        <input type="text" id="search-input" oninput="renderSongs()" placeholder="🔍 곡 제목, 가수, 번호로 검색..." style="margin-bottom:14px;" />
-        <div id="song-list"></div>
-      </div>
-    </div>
-
-    <!-- ===================================================================
-         [화면 3] 설정 화면 (이메일 변경, 비밀번호 변경, 보안질문 변경, 백업, 마스터 관리)
-         =================================================================== -->
-    <div id="settings-section" class="card hidden">
-      <div class="header-bar">
-        <h2>⚙️ 계정 및 앱 설정</h2>
-        <button class="outline-btn" onclick="closeSettings()">← 돌아가기</button>
       </div>
 
-      <!-- 현재 로그인된 내 계정 요약 -->
-      <div class="info-box" id="settings-profile-summary"></div>
-      <div id="settings-msg" class="msg"></div>
+      <div class="set-group">
+        <div class="set-title">내 정보</div>
+        <div id="settings-summary"></div>
+      </div>
 
-      <!-- 3-1. 이메일 변경 -->
-      <h3>📧 이메일 주소 변경</h3>
-      <form onsubmit="handleChangeEmail(event)">
-        <label>새 이메일 주소</label>
-        <input type="email" id="set-new-email" required placeholder="변경할 이메일 입력" />
-        <button type="submit" class="btn sub">이메일 변경 저장</button>
-      </form>
+      <div class="set-group">
+        <div class="set-title">이메일 변경</div>
+        <form class="inline-row" onsubmit="handleChangeEmail(event)">
+          <input type="email" id="set-new-email" required placeholder="새 이메일" />
+          <button type="submit" class="btn-ghost">변경</button>
+        </form>
+      </div>
 
-      <hr class="divider" />
+      <div class="set-group">
+        <div class="set-title">비밀번호 변경</div>
+        <form onsubmit="handleChangePassword(event)">
+          <div class="field">
+            <label for="set-cur-pw">현재 비밀번호</label>
+            <input type="password" id="set-cur-pw" required />
+          </div>
+          <div class="field">
+            <label for="set-new-pw">새 비밀번호</label>
+            <input type="password" id="set-new-pw" required minlength="4" />
+          </div>
+          <div class="field">
+            <label for="set-new-pw2">새 비밀번호 확인</label>
+            <input type="password" id="set-new-pw2" required minlength="4" />
+          </div>
+          <button type="submit" class="btn">바꾸기</button>
+        </form>
+      </div>
 
-      <!-- 3-2. 비밀번호 변경 -->
-      <h3>🔑 비밀번호 변경 (새 Salt로 재암호화)</h3>
-      <form onsubmit="handleChangePassword(event)">
-        <label>현재 비밀번호</label>
-        <input type="password" id="set-cur-pw" required placeholder="현재 사용 중인 비밀번호" />
-        <label>새 비밀번호</label>
-        <input type="password" id="set-new-pw" required minlength="4" placeholder="새 비밀번호 4자 이상" />
-        <label>새 비밀번호 확인</label>
-        <input type="password" id="set-new-pw2" required minlength="4" placeholder="새 비밀번호 한 번 더 입력" />
-        <button type="submit" class="btn">비밀번호 변경하기</button>
-      </form>
+      <div class="set-group">
+        <div class="set-title">본인 확인 질문 변경</div>
+        <form onsubmit="handleChangeQA(event)">
+          <div class="field">
+            <label for="set-new-q">질문</label>
+            <select id="set-new-q">
+              <option value="가장 좋아하는 노래 제목은?">가장 좋아하는 노래 제목은?</option>
+              <option value="졸업한 초등학교 이름은?">졸업한 초등학교 이름은?</option>
+              <option value="기억에 남는 여행지는?">기억에 남는 여행지는?</option>
+              <option value="어릴 적 별명은?">어릴 적 별명은?</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-new-a">답변</label>
+            <input type="text" id="set-new-a" required placeholder="새 답변" />
+          </div>
+          <button type="submit" class="btn-ghost">저장</button>
+        </form>
+      </div>
 
-      <hr class="divider" />
+      <div class="set-group">
+        <div class="set-title">백업</div>
+        <p class="set-desc">기기 바꾸기나 브라우저 초기화 전에 파일로 저장해 두세요.</p>
+        <button type="button" class="btn-ghost" onclick="exportData()">백업 파일 저장 (.json)</button>
+        <label class="file-label" for="settings-import-file">백업 파일 불러오기</label>
+        <input type="file" id="settings-import-file" accept=".json" onchange="importData(event)" />
+      </div>
 
-      <!-- 3-3. 본인 확인 질문/답변 변경 -->
-      <h3>🛡️ 본인 확인 질문 · 답변 변경</h3>
-      <form onsubmit="handleChangeSecurityQA(event)">
-        <label>새 본인 확인 질문</label>
-        <select id="set-new-q">
-          <option value="가장 좋아하는 노래 제목은?">가장 좋아하는 노래 제목은?</option>
-          <option value="내가 졸업한 초등학교 이름은?">내가 졸업한 초등학교 이름은?</option>
-          <option value="가장 기억에 남는 여행지는?">가장 기억에 남는 여행지는?</option>
-          <option value="어릴 적 별명은?">어릴 적 별명은?</option>
-        </select>
-        <label>새 본인 확인 답변</label>
-        <input type="text" id="set-new-a" required placeholder="새 답변 입력" />
-        <button type="submit" class="btn sub">보안 질문/답변 저장</button>
-      </form>
-
-      <hr class="divider" />
-
-      <!-- 3-4. 기기 간 데이터 백업 및 불러오기 -->
-      <h3>📲 데이터 백업 및 기기 이동 (.json)</h3>
-      <p style="font-size:0.82rem; color:var(--muted); line-height:1.45; margin-bottom:8px;">
-        PC와 스마트폰 간 데이터를 옮기거나 브라우저 초기화에 대비해 백업 파일을 저장할 수 있습니다.
-      </p>
-      <button type="button" class="btn sub" onclick="exportData()">💾 내 계정·애창곡 백업 파일 다운로드</button>
-      <label style="margin-top:12px;">백업 파일(.json) 불러오기</label>
-      <input type="file" id="import-file" accept=".json" onchange="importData(event)" />
-
-      <!-- 3-5. 마스터 계정 전용 회원 관리 패널 (마스터로 로그인했을 때만 표시됨) -->
-      <div id="master-admin-panel" class="hidden">
-        <hr class="divider" />
-        <h3>👑 마스터 전용: 전체 회원 관리</h3>
-        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          현재 기기에 등록된 모든 계정을 확인하고, 비밀번호를 <strong>1234</strong>로 초기화하거나 계정을 삭제할 수 있습니다.
-        </p>
+      <!-- 마스터 계정으로 로그인했을 때만 보이는 회원 관리 -->
+      <div id="master-panel" class="set-group hidden">
+        <div class="set-title">회원 관리 (관리자)</div>
+        <p class="set-desc">비번 초기화를 누르면 해당 계정 비밀번호가 1234로 바뀝니다.</p>
         <div id="master-user-list"></div>
       </div>
 
-      <!-- 3-6. 일반 회원 탈퇴 영역 (마스터 계정은 실수 삭제 방지를 위해 숨김) -->
-      <div id="delete-account-box">
-        <hr class="divider" />
-        <button type="button" class="btn danger" onclick="handleDeleteMyAccount()">⚠️ 내 계정 및 노래 데이터 삭제(탈퇴)</button>
+      <div id="delete-account-box" style="text-align:center; padding:6px 0 18px;">
+        <button type="button" class="btn-danger-text" onclick="handleDeleteMyAccount()">계정과 노래 모두 삭제</button>
       </div>
-    </div>
-
-    <!-- 로그인 전 전용 백업 복원 모달 -->
-    <div id="auth-backup-card" class="card hidden">
-      <div class="header-bar">
-        <strong>📲 백업 파일 불러오기</strong>
-        <button class="outline-btn" onclick="closeBackupFromAuth()">닫기</button>
-      </div>
-      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">
-        다른 기기에서 다운로드한 <code>karaoke-backup-날짜.json</code> 파일을 선택하면 계정과 노래 목록이 복원됩니다.
-      </p>
-      <input type="file" accept=".json" onchange="importData(event)" />
-    </div>
+    </section>
   </div>
 
-  <script>
-    /* =====================================================================
-       [자바스크립트 동작 영역 (JavaScript)]
-       회원가입, 암호화, 로그인, 설정 변경, 마스터 관리 기능을 처리합니다.
-       ===================================================================== */
+  <!-- 화면 아래 잠깐 뜨는 알림 -->
+  <div id="toast" class="toast"></div>
 
-    // 1. 기본 마스터 계정 설정 (원하면 아래 아이디/비밀번호/이메일을 수정해도 됩니다)
-    const MASTER_CONFIG = {
+  <script>
+    // 기본 마스터 계정 (로그인 후 설정에서 비밀번호·이메일 바꾸면 됨)
+    const MASTER = {
       id: "master",
-      defaultPassword: "master1234",
-      defaultEmail: "master@karaoke.local",
-      defaultQuestion: "가장 좋아하는 노래 제목은?",
-      defaultAnswer: "애국가"
+      pw: "master1234",
+      email: "master@karaoke.local",
+      question: "가장 좋아하는 노래 제목은?",
+      answer: "애국가"
     };
 
-    // 브라우저 저장소(localStorage)에 데이터를 저장할 때 쓰는 이름표
-    const STORAGE_USERS_KEY = "karaoke_app_users_v2";
-    const SESSION_USER_KEY = "karaoke_app_current_user_v2";
-    let brandFilter = "ALL"; // 현재 선택된 반주기 필터 (ALL / TJ / 금영)
+    // 4가지 화면 모드 정보
+    const THEMES = {
+      paper: { label: "기본 수첩", color: "#f5f5f2", statusBar: "default" },
+      clean: { label: "화이트·블루", color: "#f2f4f6", statusBar: "default" },
+      book:  { label: "노래방 책", color: "#efe5cf", statusBar: "default" },
+      dark:  { label: "흑백 다크", color: "#0c0c0e", statusBar: "black-translucent" }
+    };
+    const THEME_ORDER = ["paper", "clean", "book", "dark"];
+    const THEME_KEY = "karaoke_app_theme_v1";
 
-    // 무작위 Salt(소금값) 생성 함수: 같은 비밀번호라도 매번 다른 암호문이 나오게 만듦
-    function generateSalt() {
-      const arr = new Uint8Array(16);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(arr);
-      } else {
-        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
-      }
-      return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+    // 계정·노래 저장 키 (이전 버전과 같게 둬서 기존 데이터 그대로 유지됨)
+    const USERS_KEY = "karaoke_app_users_v2";
+    const SESSION_KEY = "karaoke_app_current_user_v2";
+    let brandFilter = "ALL";
+    let toastTimer = null;
+
+    function getTheme() {
+      const t = localStorage.getItem(THEME_KEY) || "paper";
+      return THEMES[t] ? t : "paper";
     }
 
-    // SHA-256 단방향 암호화 함수: 원래 글자로 되돌릴 수 없는 암호문으로 변환
-    async function hashWithSalt(plainText, salt) {
-      const combined = salt + ":" + plainText.trim();
-      if (window.crypto && window.crypto.subtle) {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(combined);
-        const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(hashBuffer))
-          .map(b => b.toString(16).padStart(2, "0"))
-          .join("");
+    // 선택한 화면 모드를 적용하고 저장함
+    function applyTheme(name, notify = false) {
+      const key = THEMES[name] ? name : "paper";
+      document.documentElement.setAttribute("data-theme", key);
+      localStorage.setItem(THEME_KEY, key);
+
+      const metaColor = document.getElementById("meta-theme-color");
+      if (metaColor) metaColor.setAttribute("content", THEMES[key].color);
+      const metaBar = document.getElementById("meta-status-bar");
+      if (metaBar) metaBar.setAttribute("content", THEMES[key].statusBar);
+
+      // 지금 선택된 모드 버튼만 진하게 표시
+      document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.themeBtn === key);
+      });
+
+      if (notify) showToast(THEMES[key].label + " 모드");
+    }
+
+    // 상단 '모드' 버튼을 누를 때마다 다음 모드로 순서대로 전환
+    function cycleTheme() {
+      const idx = THEME_ORDER.indexOf(getTheme());
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      applyTheme(next, true);
+    }
+
+    // 비밀번호에 섞어 넣는 랜덤 문자열 (같은 비번도 다른 암호문이 되게 함)
+    function makeSalt() {
+      const bytes = new Uint8Array(16);
+      if (window.crypto && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
       }
-      // 로컬 파일(file://) 테스트 환경용 보조 해시
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // 원래 글자로 되돌릴 수 없게 SHA-256으로 암호화
+    async function hashText(text, salt) {
+      const raw = salt + ":" + text.trim();
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // file://로 바로 열어 crypto.subtle이 안 될 때 쓰는 보조 해시
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < combined.length; i++) {
-        const ch = combined.charCodeAt(i);
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
         h1 = Math.imul(h1 ^ ch, 2654435761);
         h2 = Math.imul(h2 ^ ch, 1597334677);
       }
@@ -522,62 +1251,75 @@
       return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
     }
 
-    // 저장소에서 전체 회원 목록 불러오기
     function getUsers() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || {};
+        return JSON.parse(localStorage.getItem(USERS_KEY)) || {};
       } catch {
         return {};
       }
     }
 
-    // 전체 회원 목록을 저장소에 저장하기
     function saveUsers(users) {
-      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
-    // 앱이 처음 실행될 때 마스터 계정이 없으면 자동으로 생성하는 함수
-    async function initMasterAccount() {
+    function getSessionId() {
+      return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+    }
+
+    // 처음 열었을 때 마스터 계정이 없으면 자동 생성
+    async function ensureMaster() {
       const users = getUsers();
-      if (!users[MASTER_CONFIG.id]) {
-        const pwSalt = generateSalt();
-        const ansSalt = generateSalt();
-        users[MASTER_CONFIG.id] = {
-          id: MASTER_CONFIG.id,
-          email: MASTER_CONFIG.defaultEmail,
-          salt: pwSalt,
-          passwordHash: await hashWithSalt(MASTER_CONFIG.defaultPassword, pwSalt),
-          question: MASTER_CONFIG.defaultQuestion,
-          answerSalt: ansSalt,
-          answerHash: await hashWithSalt(MASTER_CONFIG.defaultAnswer.toLowerCase(), ansSalt),
-          isMaster: true,
-          songs: []
-        };
-        saveUsers(users);
-      }
+      if (users[MASTER.id]) return;
+
+      const pwSalt = makeSalt();
+      const ansSalt = makeSalt();
+      users[MASTER.id] = {
+        id: MASTER.id,
+        email: MASTER.email,
+        salt: pwSalt,
+        passwordHash: await hashText(MASTER.pw, pwSalt),
+        question: MASTER.question,
+        answerSalt: ansSalt,
+        answerHash: await hashText(MASTER.answer.toLowerCase(), ansSalt),
+        isMaster: true,
+        songs: []
+      };
+      saveUsers(users);
     }
 
-    // 안내 메시지 출력 함수
-    function showMsg(text, isErr = false, targetId = "auth-msg") {
-      const el = document.getElementById(targetId);
-      if (!el) return;
+    function setAuthMsg(text, isErr = false) {
+      const el = document.getElementById("auth-msg");
       el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
+      el.className = isErr ? "form-msg err" : "form-msg";
     }
 
-    // 로그인 / 회원가입 / 아이디찾기 / 비번찾기 탭 전환 함수
-    function switchTab(tab) {
-      showMsg("");
-      const names = ["login", "signup", "find-id", "find-pw"];
-      document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
-        btn.classList.toggle("active", names[idx] === tab);
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    // 입력한 특수문자가 HTML 태그로 실행되지 않게 막음
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]
+      ));
+    }
+
+    function switchTab(name) {
+      setAuthMsg("");
+      const order = ["login", "signup", "find-id", "find-pw"];
+      document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", order[i] === name);
       });
-      names.forEach(name => {
-        document.getElementById("form-" + name).classList.toggle("hidden", name !== tab);
+      order.forEach(t => {
+        document.getElementById("form-" + t).classList.toggle("hidden", t !== name);
       });
     }
 
-    // [기능 1] 회원가입 처리
     async function handleSignup(e) {
       e.preventDefault();
       const id = document.getElementById("signup-id").value.trim();
@@ -585,29 +1327,26 @@
       const pw = document.getElementById("signup-pw").value;
       const pw2 = document.getElementById("signup-pw2").value;
       const question = document.getElementById("signup-q").value;
-      const answer = document.getElementById("signup-a").value.trim();
+      const answer = document.getElementById("signup-a").value.trim().toLowerCase();
 
-      if (pw !== pw2) return showMsg("비밀번호와 비밀번호 확인이 일치하지 않습니다.", true);
+      if (pw !== pw2) return setAuthMsg("비밀번호가 서로 달라요.", true);
 
       const users = getUsers();
-      if (users[id]) return showMsg("이미 사용 중인 아이디입니다.", true);
+      if (users[id]) return setAuthMsg("이미 쓰는 아이디예요.", true);
+      if (Object.values(users).some(u => (u.email || "").toLowerCase() === email)) {
+        return setAuthMsg("이미 가입된 이메일이에요.", true);
+      }
 
-      // 이메일 중복 가입 확인
-      const emailExists = Object.values(users).some(u => (u.email || "").toLowerCase() === email);
-      if (emailExists) return showMsg("이미 가입된 이메일 주소입니다.", true);
-
-      // 비밀번호와 보안 답변을 각각 다른 Salt로 암호화 저장
-      const pwSalt = generateSalt();
-      const ansSalt = generateSalt();
-
+      const pwSalt = makeSalt();
+      const ansSalt = makeSalt();
       users[id] = {
         id,
         email,
         salt: pwSalt,
-        passwordHash: await hashWithSalt(pw, pwSalt),
+        passwordHash: await hashText(pw, pwSalt),
         question,
         answerSalt: ansSalt,
-        answerHash: await hashWithSalt(answer.toLowerCase(), ansSalt),
+        answerHash: await hashText(answer, ansSalt),
         isMaster: false,
         songs: []
       };
@@ -616,53 +1355,40 @@
       e.target.reset();
       switchTab("login");
       document.getElementById("login-id").value = id;
-      showMsg("회원가입 완료! 비밀번호가 암호화되어 저장되었습니다.");
+      setAuthMsg("가입됐어요. 이제 로그인하면 됩니다.");
     }
 
-    // [기능 2] 로그인 처리
     async function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById("login-id").value.trim();
       const pw = document.getElementById("login-pw").value;
-      const users = getUsers();
-      const user = users[id];
+      const user = getUsers()[id];
 
-      if (!user) return showMsg("등록되지 않은 아이디입니다.", true);
-
-      // 입력한 비밀번호를 같은 Salt로 암호화해서 저장된 암호문과 비교
-      const inputHash = await hashWithSalt(pw, user.salt);
-      if (inputHash !== user.passwordHash) {
-        return showMsg("비밀번호가 일치하지 않습니다.", true);
+      if (!user) return setAuthMsg("없는 아이디예요.", true);
+      if ((await hashText(pw, user.salt)) !== user.passwordHash) {
+        return setAuthMsg("비밀번호가 틀렸어요.", true);
       }
 
-      localStorage.setItem(SESSION_USER_KEY, id);
-      sessionStorage.setItem(SESSION_USER_KEY, id);
+      localStorage.setItem(SESSION_KEY, id);
+      sessionStorage.setItem(SESSION_KEY, id);
       e.target.reset();
       renderApp();
     }
 
-    // [기능 3] 이메일로 아이디 찾기
     function handleFindId(e) {
       e.preventDefault();
       const email = document.getElementById("findid-email").value.trim().toLowerCase();
-      const users = getUsers();
-      const matched = Object.values(users).filter(u => (u.email || "").toLowerCase() === email);
-
-      if (!matched.length) {
-        return showMsg("해당 이메일로 가입된 아이디가 없습니다.", true);
-      }
-      const ids = matched.map(u => u.id).join(", ");
-      showMsg(`찾은 아이디: [ ${ids} ]`);
+      const found = Object.values(getUsers()).filter(u => (u.email || "").toLowerCase() === email);
+      if (!found.length) return setAuthMsg("해당 이메일로 가입된 계정이 없어요.", true);
+      setAuthMsg("아이디: " + found.map(u => u.id).join(", "));
     }
 
-    // 비밀번호 찾기 화면에서 아이디 입력 시 질문 미리보기
-    function previewSecurityQuestion() {
+    function previewQuestion() {
       const id = document.getElementById("findpw-id").value.trim();
-      const users = getUsers();
-      document.getElementById("findpw-q-display").value = users[id] ? users[id].question : "";
+      const user = getUsers()[id];
+      document.getElementById("findpw-q-display").value = user ? user.question : "";
     }
 
-    // [기능 4] 비밀번호 찾기(재설정)
     async function handleResetPw(e) {
       e.preventDefault();
       const id = document.getElementById("findpw-id").value.trim();
@@ -672,356 +1398,325 @@
 
       const users = getUsers();
       const user = users[id];
-      if (!user) return showMsg("존재하지 않는 아이디입니다.", true);
-      if ((user.email || "").toLowerCase() !== email) {
-        return showMsg("가입 시 등록한 이메일과 일치하지 않습니다.", true);
-      }
+      if (!user) return setAuthMsg("없는 아이디예요.", true);
+      if ((user.email || "").toLowerCase() !== email) return setAuthMsg("이메일이 맞지 않아요.", true);
 
-      const ansSalt = user.answerSalt || user.salt;
-      const answerHash = await hashWithSalt(answer, ansSalt);
-      if (answerHash !== user.answerHash) {
-        return showMsg("본인 확인 답변이 일치하지 않습니다.", true);
-      }
+      const ansHash = await hashText(answer, user.answerSalt || user.salt);
+      if (ansHash !== user.answerHash) return setAuthMsg("답변이 틀렸어요.", true);
 
-      // 새 비밀번호를 새로운 Salt로 암호화 저장
-      const newSalt = generateSalt();
+      const newSalt = makeSalt();
       user.salt = newSalt;
-      user.passwordHash = await hashWithSalt(newPw, newSalt);
+      user.passwordHash = await hashText(newPw, newSalt);
       saveUsers(users);
 
       e.target.reset();
       switchTab("login");
       document.getElementById("login-id").value = id;
-      showMsg("새 비밀번호로 암호화 변경되었습니다. 로그인해 주세요.");
+      setAuthMsg("새 비밀번호로 바꿨어요. 로그인해 보세요.");
     }
 
-    function getCurrentUserId() {
-      return localStorage.getItem(SESSION_USER_KEY) || sessionStorage.getItem(SESSION_USER_KEY);
-    }
-
-    // 로그아웃 처리
     function handleLogout() {
-      localStorage.removeItem(SESSION_USER_KEY);
-      sessionStorage.removeItem(SESSION_USER_KEY);
-      document.getElementById("settings-section").classList.add("hidden");
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("add-drawer").classList.add("hidden");
       renderApp();
     }
 
-    // [기능 5] 애창곡 추가
+    function toggleAddDrawer(force) {
+      const drawer = document.getElementById("add-drawer");
+      const open = typeof force === "boolean" ? force : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !open);
+      if (open) document.getElementById("song-number").focus();
+    }
+
     function addSong(e) {
       e.preventDefault();
-      const uid = getCurrentUserId();
+      const uid = getSessionId();
       if (!uid) return;
 
       const users = getUsers();
-      const song = {
+      users[uid].songs.unshift({
         id: Date.now(),
         brand: document.getElementById("song-brand").value,
         number: document.getElementById("song-number").value.trim(),
         key: document.getElementById("song-key").value.trim() || "원키",
         title: document.getElementById("song-title").value.trim(),
         artist: document.getElementById("song-artist").value.trim()
-      };
-
-      users[uid].songs.unshift(song);
+      });
       saveUsers(users);
 
       document.getElementById("song-number").value = "";
       document.getElementById("song-title").value = "";
       document.getElementById("song-artist").value = "";
       renderSongs();
+      showToast("곡을 추가했어요");
     }
 
-    // 애창곡 삭제
     function deleteSong(songId) {
-      if (!confirm("이 노래를 목록에서 삭제할까요?")) return;
-      const uid = getCurrentUserId();
+      if (!confirm("이 곡을 지울까요?")) return;
+      const uid = getSessionId();
       const users = getUsers();
       users[uid].songs = users[uid].songs.filter(s => s.id !== songId);
       saveUsers(users);
       renderSongs();
+      showToast("삭제했어요");
     }
 
-    // 노래 번호 클립보드 복사
-    function copyNumber(btn) {
-      const num = btn.getAttribute("data-num");
-      navigator.clipboard.writeText(num);
-      alert(`노래 번호 [ ${num} ] 복사 완료!`);
+    async function copyNum(num) {
+      try {
+        await navigator.clipboard.writeText(num);
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = num;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      showToast(num + " 복사했어요");
     }
 
-    // 반주기 필터 버튼 변경 (전체 / TJ / 금영)
     function setBrandFilter(brand, btn) {
       brandFilter = brand;
-      document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       renderSongs();
     }
 
-    // 특수문자 보안 처리 (HTML 태그 삽입 방지)
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    // 애창곡 목록 화면 그리기
     function renderSongs() {
-      const uid = getCurrentUserId();
-      const users = getUsers();
-      const songs = users[uid]?.songs || [];
+      const uid = getSessionId();
+      const songs = getUsers()[uid]?.songs || [];
       const q = document.getElementById("search-input").value.trim().toLowerCase();
+      document.getElementById("song-count").textContent = songs.length + "곡";
 
-      document.getElementById("song-count").textContent = `총 ${songs.length}곡 등록됨`;
-
-      const filtered = songs.filter(s => {
-        const matchBrand = brandFilter === "ALL" || s.brand === brandFilter;
-        const matchText =
+      const list = songs.filter(s => {
+        const okBrand = brandFilter === "ALL" || s.brand === brandFilter;
+        const okText =
           s.title.toLowerCase().includes(q) ||
           s.artist.toLowerCase().includes(q) ||
           s.number.includes(q);
-        return matchBrand && matchText;
+        return okBrand && okText;
       });
 
-      const listEl = document.getElementById("song-list");
-      if (!filtered.length) {
-        listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px 0;">표시할 노래가 없습니다.</p>`;
+      const box = document.getElementById("song-list");
+      if (!songs.length) {
+        box.innerHTML = `
+          <div class="empty-state">
+            아직 적은 곡이 없어요.
+            <div><button type="button" class="btn-ghost" onclick="toggleAddDrawer(true)">첫 곡 추가하기</button></div>
+          </div>`;
+        return;
+      }
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">검색 결과가 없어요.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(s => `
-        <div class="song-item">
-          <div>
-            <div>
-              <span class="badge ${escapeHtml(s.brand)}">${escapeHtml(s.brand)}</span>
-              <span class="song-num">${escapeHtml(s.number)}</span>
-              <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">(${escapeHtml(s.key)})</span>
+      box.innerHTML = list.map(s => `
+        <div class="song-row">
+          <div class="song-main">
+            <div class="song-meta">
+              <span class="brand-label ${esc(s.brand)}">${esc(s.brand)}</span>
+              <span class="song-num" data-num="${esc(s.number)}" onclick="copyNum(this.dataset.num)">${esc(s.number)}</span>
+              <span class="song-key">${esc(s.key)}</span>
             </div>
-            <div class="song-title">${escapeHtml(s.title)}</div>
-            <div class="song-artist">${escapeHtml(s.artist)}</div>
+            <div class="song-title">${esc(s.title)}</div>
+            <div class="song-artist">${esc(s.artist)}</div>
           </div>
-          <div class="actions">
-            <button class="mini-btn copy-btn" data-num="${escapeHtml(s.number)}" onclick="copyNumber(this)">번호복사</button>
-            <button class="mini-btn del-btn" onclick="deleteSong(${s.id})">삭제</button>
+          <div class="row-actions">
+            <button type="button" class="icon-btn" title="번호 복사" data-num="${esc(s.number)}" onclick="copyNum(this.dataset.num)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn del" title="삭제" onclick="deleteSong(${s.id})">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M8 6V4h8v2"></path>
+                <path d="M19 6l-1 14H6L5 6"></path>
+              </svg>
+            </button>
           </div>
         </div>
       `).join("");
     }
 
-    /* =====================================================================
-       [설정 화면 기능 영역]
-       ===================================================================== */
-
-    // 설정 화면 열기
+    // 설정 화면
     function openSettings() {
-      const uid = getCurrentUserId();
-      const users = getUsers();
-      const user = users[uid];
+      const uid = getSessionId();
+      const user = getUsers()[uid];
       if (!user) return;
 
-      showMsg("", false, "settings-msg");
       document.getElementById("app-section").classList.add("hidden");
       document.getElementById("settings-section").classList.remove("hidden");
 
-      // 내 계정 요약 표시
-      const roleTag = user.isMaster ? `<span class="master-badge">👑 마스터 계정</span>` : "";
-      document.getElementById("settings-profile-summary").innerHTML = `
-        <div><strong>아이디:</strong> ${escapeHtml(user.id)} ${roleTag}</div>
-        <div><strong>현재 이메일:</strong> ${escapeHtml(user.email || "미등록")}</div>
-        <div><strong>현재 보안 질문:</strong> ${escapeHtml(user.question)}</div>
+      const tag = user.isMaster ? ` <span class="admin-tag">관리자</span>` : "";
+      document.getElementById("settings-summary").innerHTML = `
+        <div class="kv-row"><span class="kv-key">아이디</span><span class="kv-val">${esc(user.id)}${tag}</span></div>
+        <div class="kv-row"><span class="kv-key">이메일</span><span class="kv-val">${esc(user.email || "-")}</span></div>
+        <div class="kv-row"><span class="kv-key">본인 확인 질문</span><span class="kv-val">${esc(user.question)}</span></div>
       `;
       document.getElementById("set-new-email").value = user.email || "";
       document.getElementById("set-new-q").value = user.question;
 
-      // 마스터 계정인 경우에만 전체 회원 관리 패널 표시
-      if (user.isMaster) {
-        document.getElementById("master-admin-panel").classList.remove("hidden");
-        document.getElementById("delete-account-box").classList.add("hidden");
-        renderMasterUserList();
-      } else {
-        document.getElementById("master-admin-panel").classList.add("hidden");
-        document.getElementById("delete-account-box").classList.remove("hidden");
-      }
+      document.getElementById("master-panel").classList.toggle("hidden", !user.isMaster);
+      document.getElementById("delete-account-box").classList.toggle("hidden", !!user.isMaster);
+      if (user.isMaster) renderMembers();
     }
 
-    // 설정 화면 닫기
     function closeSettings() {
       document.getElementById("settings-section").classList.add("hidden");
       renderApp();
     }
 
-    // 설정 1: 이메일 변경
     function handleChangeEmail(e) {
       e.preventDefault();
-      const uid = getCurrentUserId();
-      const newEmail = document.getElementById("set-new-email").value.trim().toLowerCase();
+      const uid = getSessionId();
+      const email = document.getElementById("set-new-email").value.trim().toLowerCase();
       const users = getUsers();
 
-      // 다른 계정이 이미 사용 중인 이메일인지 확인
-      const dup = Object.values(users).some(u => u.id !== uid && (u.email || "").toLowerCase() === newEmail);
-      if (dup) return showMsg("다른 계정이 이미 사용 중인 이메일입니다.", true, "settings-msg");
-
-      users[uid].email = newEmail;
+      if (Object.values(users).some(u => u.id !== uid && (u.email || "").toLowerCase() === email)) {
+        return showToast("다른 계정이 쓰는 이메일이에요");
+      }
+      users[uid].email = email;
       saveUsers(users);
       openSettings();
-      showMsg("이메일 주소가 성공적으로 변경되었습니다!", false, "settings-msg");
+      showToast("이메일을 바꿨어요");
     }
 
-    // 설정 2: 비밀번호 변경
     async function handleChangePassword(e) {
       e.preventDefault();
-      const uid = getCurrentUserId();
-      const curPw = document.getElementById("set-cur-pw").value;
-      const newPw = document.getElementById("set-new-pw").value;
-      const newPw2 = document.getElementById("set-new-pw2").value;
+      const uid = getSessionId();
+      const cur = document.getElementById("set-cur-pw").value;
+      const next = document.getElementById("set-new-pw").value;
+      const next2 = document.getElementById("set-new-pw2").value;
 
-      if (newPw !== newPw2) {
-        return showMsg("새 비밀번호와 확인 비밀번호가 일치하지 않습니다.", true, "settings-msg");
-      }
+      if (next !== next2) return showToast("새 비밀번호가 서로 달라요");
 
       const users = getUsers();
       const user = users[uid];
-      const curHash = await hashWithSalt(curPw, user.salt);
-
-      if (curHash !== user.passwordHash) {
-        return showMsg("현재 비밀번호가 올바르지 않습니다.", true, "settings-msg");
+      if ((await hashText(cur, user.salt)) !== user.passwordHash) {
+        return showToast("현재 비밀번호가 틀렸어요");
       }
 
-      const newSalt = generateSalt();
+      const newSalt = makeSalt();
       user.salt = newSalt;
-      user.passwordHash = await hashWithSalt(newPw, newSalt);
+      user.passwordHash = await hashText(next, newSalt);
       saveUsers(users);
-
       e.target.reset();
-      showMsg("비밀번호가 새로운 암호화 키로 안전하게 변경되었습니다!", false, "settings-msg");
+      showToast("비밀번호를 바꿨어요");
     }
 
-    // 설정 3: 보안 질문 및 답변 변경
-    async function handleChangeSecurityQA(e) {
+    async function handleChangeQA(e) {
       e.preventDefault();
-      const uid = getCurrentUserId();
-      const newQ = document.getElementById("set-new-q").value;
-      const newA = document.getElementById("set-new-a").value.trim().toLowerCase();
+      const uid = getSessionId();
+      const q = document.getElementById("set-new-q").value;
+      const a = document.getElementById("set-new-a").value.trim().toLowerCase();
 
       const users = getUsers();
-      const ansSalt = generateSalt();
-      users[uid].question = newQ;
+      const ansSalt = makeSalt();
+      users[uid].question = q;
       users[uid].answerSalt = ansSalt;
-      users[uid].answerHash = await hashWithSalt(newA, ansSalt);
+      users[uid].answerHash = await hashText(a, ansSalt);
       saveUsers(users);
 
       e.target.reset();
       openSettings();
-      showMsg("본인 확인 질문과 답변이 변경되었습니다!", false, "settings-msg");
+      showToast("질문과 답변을 저장했어요");
     }
 
-    // 마스터 전용: 전체 회원 목록 그리기
-    function renderMasterUserList() {
-      const users = getUsers();
-      const listEl = document.getElementById("master-user-list");
-      const userArr = Object.values(users);
-
-      listEl.innerHTML = userArr.map(u => `
-        <div class="user-row">
+    // 마스터 전용 회원 목록
+    function renderMembers() {
+      const list = Object.values(getUsers());
+      document.getElementById("master-user-list").innerHTML = list.map(u => `
+        <div class="member-row">
           <div>
-            <strong>${escapeHtml(u.id)}</strong> ${u.isMaster ? '<span class="master-badge">마스터</span>' : ''}
-            <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(u.email || "이메일 없음")} · 등록곡 ${u.songs?.length || 0}곡</div>
+            <strong>${esc(u.id)}</strong>${u.isMaster ? ' <span class="admin-tag">관리자</span>' : ''}
+            <div class="member-sub">${esc(u.email || "-")} · ${u.songs?.length || 0}곡</div>
           </div>
-          <div style="display:flex; gap:5px;">
-            ${u.isMaster ? '' : `
-              <button class="mini-btn copy-btn" onclick="masterResetUserPw('${escapeHtml(u.id)}')">비번 1234</button>
-              <button class="mini-btn del-btn" onclick="masterDeleteUser('${escapeHtml(u.id)}')">삭제</button>
-            `}
-          </div>
+          ${u.isMaster ? '' : `
+            <div class="mini-btns">
+              <button type="button" class="mini-text-btn" data-id="${esc(u.id)}" onclick="resetMemberPw(this.dataset.id)">비번 초기화</button>
+              <button type="button" class="mini-text-btn del" data-id="${esc(u.id)}" onclick="deleteMember(this.dataset.id)">삭제</button>
+            </div>
+          `}
         </div>
       `).join("");
     }
 
-    // 마스터 전용: 특정 회원 비밀번호를 1234로 초기화
-    async function masterResetUserPw(targetId) {
-      if (!confirm(`[ ${targetId} ] 회원의 비밀번호를 '1234'로 초기화할까요?`)) return;
+    async function resetMemberPw(id) {
+      if (!confirm(id + " 계정의 비밀번호를 1234로 초기화할까요?")) return;
       const users = getUsers();
-      if (!users[targetId]) return;
+      if (!users[id]) return;
 
-      const newSalt = generateSalt();
-      users[targetId].salt = newSalt;
-      users[targetId].passwordHash = await hashWithSalt("1234", newSalt);
+      const salt = makeSalt();
+      users[id].salt = salt;
+      users[id].passwordHash = await hashText("1234", salt);
       saveUsers(users);
-      showMsg(`[ ${targetId} ] 회원의 비밀번호가 1234로 초기화되었습니다.`, false, "settings-msg");
+      showToast(id + " 비밀번호를 1234로 바꿨어요");
     }
 
-    // 마스터 전용: 특정 회원 강제 삭제
-    function masterDeleteUser(targetId) {
-      if (!confirm(`[ ${targetId} ] 회원과 등록된 노래를 모두 삭제할까요?`)) return;
+    function deleteMember(id) {
+      if (!confirm(id + " 계정과 노래를 모두 삭제할까요?")) return;
       const users = getUsers();
-      delete users[targetId];
+      delete users[id];
       saveUsers(users);
-      renderMasterUserList();
-      showMsg(`[ ${targetId} ] 계정이 삭제되었습니다.`, false, "settings-msg");
+      renderMembers();
+      showToast("계정을 삭제했어요");
     }
 
-    // 일반 회원 본인 탈퇴
     function handleDeleteMyAccount() {
-      const uid = getCurrentUserId();
-      if (!confirm("정말 탈퇴할까요? 등록한 애창곡 목록도 모두 삭제됩니다.")) return;
+      const uid = getSessionId();
+      if (!confirm("정말 삭제할까요? 저장한 곡도 다 지워집니다.")) return;
       const users = getUsers();
       delete users[uid];
       saveUsers(users);
       handleLogout();
+      showToast("계정을 삭제했어요");
     }
 
-    /* =====================================================================
-       [백업 파일 내보내기 / 불러오기 및 화면 전환 영역]
-       ===================================================================== */
-
-    function openBackupFromAuth() {
-      document.getElementById("auth-backup-card").classList.remove("hidden");
-    }
-    function closeBackupFromAuth() {
-      document.getElementById("auth-backup-card").classList.add("hidden");
-    }
-
-    // 백업 파일(.json) 다운로드
+    // 백업 저장 / 불러오기
     function exportData() {
-      const dataStr = localStorage.getItem(STORAGE_USERS_KEY) || "{}";
-      const blob = new Blob([dataStr], { type: "application/json" });
+      const raw = localStorage.getItem(USERS_KEY) || "{}";
+      const blob = new Blob([raw], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `karaoke-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = "song-note-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
       URL.revokeObjectURL(url);
+      showToast("백업 파일을 저장했어요");
     }
 
-    // 백업 파일(.json) 불러오기
     function importData(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = evt => {
         try {
-          const imported = JSON.parse(evt.target.result);
-          const current = getUsers();
-          const merged = { ...current, ...imported };
-          saveUsers(merged);
-          alert("백업 데이터를 성공적으로 불러왔습니다!");
-          closeBackupFromAuth();
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+          saveUsers({ ...getUsers(), ...parsed });
+          showToast("백업을 불러왔어요");
           renderApp();
         } catch {
-          alert("올바른 백업 파일(.json)이 아닙니다.");
+          showToast("올바른 .json 백업 파일이 아니에요");
+        } finally {
+          e.target.value = "";
         }
       };
       reader.readAsText(file);
     }
 
-    // 로그인 상태에 따라 첫 화면 또는 애창곡 화면 표시
     function renderApp() {
-      const uid = getCurrentUserId();
-      const users = getUsers();
-      const user = users[uid];
-
+      const uid = getSessionId();
+      const user = getUsers()[uid];
       if (uid && user) {
-        const badge = user.isMaster ? `<span class="master-badge">👑 마스터</span>` : "";
-        document.getElementById("user-greeting").innerHTML = `🎤 ${escapeHtml(uid)}님의 애창곡 ${badge}`;
+        const tag = user.isMaster ? ` <span class="admin-tag">관리자</span>` : "";
+        document.getElementById("user-greeting").innerHTML = esc(uid) + tag;
         document.getElementById("auth-section").classList.add("hidden");
-        document.getElementById("auth-backup-card").classList.add("hidden");
+        document.getElementById("settings-section").classList.add("hidden");
         document.getElementById("app-section").classList.remove("hidden");
         renderSongs();
       } else {
@@ -1031,9 +1726,9 @@
       }
     }
 
-    // 페이지가 열릴 때 마스터 계정을 준비한 뒤 화면 실행
     window.addEventListener("DOMContentLoaded", async () => {
-      await initMasterAccount();
+      applyTheme(getTheme(), false);
+      await ensureMaster();
       renderApp();
     });
   </script>
